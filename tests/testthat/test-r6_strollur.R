@@ -16,9 +16,10 @@ test_that("dataset - intialize from read_mothur / print", {
   )
 
   expect_true(dataset_t$has_sequence_taxonomy())
-  expect_false(dataset_t$has_bin_taxonomy("otu"))
-  expect_false(dataset_t$has_bin_taxonomy("asv"))
-  expect_false(dataset_t$has_bin_taxonomy("phylotype"))
+  expect_true(dataset_t$has_bin_taxonomy("otu"))
+  expect_true(dataset_t$has_bin_taxonomy("asv"))
+  expect_true(dataset_t$has_bin_taxonomy("phylotype"))
+  expect_false(dataset_t$has_bin_taxonomy("missing"))
 
   # add references, custom report and metadata
   contigs_report <- readRDS(strollur_example("miseq_contigs_report.rds"))
@@ -439,6 +440,21 @@ test_that("dataset - addSeqs, assign samples", {
   ), 0)
 })
 
+test_that("bin taxonomy is available before and after consensus is generated", {
+  data <- read_mothur(
+    fasta = strollur_example("final.fasta.gz"),
+    otu_list = strollur_example("final.opti_mcc.list.gz")
+  )
+  expect_false(data$has_bin_taxonomy("otu"))
+
+  taxonomy <- read_mothur_taxonomy(strollur_example("final.taxonomy.gz"))
+  data$assign(table = taxonomy, type = "sequence_taxonomy")
+  expect_true(data$has_bin_taxonomy("otu"))
+  expect_gt(nrow(data$report(type = "bin_taxonomy", bin_type = "otu")), 0)
+  expect_true(data$has_bin_taxonomy("otu"))
+  expect_false(data$has_bin_taxonomy("asv"))
+})
+
 test_that("dataset - assign bins and bin_taxonomy", {
   data <- new_dataset("test")
 
@@ -448,6 +464,7 @@ test_that("dataset - assign bins and bin_taxonomy", {
 
   expect_equal(data$count("bin"), 531)
   expect_equal(data$count("sample"), 19)
+  expect_false(data$has_bin_taxonomy("otu"))
 
   otu_data <- read_mothur_cons_taxonomy(
     strollur_example("final.cons.taxonomy")

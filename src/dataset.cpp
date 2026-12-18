@@ -1586,7 +1586,9 @@ bool Dataset::hasBinTable(const string& type) const {
 /******************************************************************************/
 bool Dataset::hasBinTaxonomy(const string& bin_type) const {
     int binTableIndex = getBinTableIndex(bin_type);
-    return binTableIndex >= 0 && binTables[binTableIndex].hasBinTaxonomy;
+    if (binTableIndex < 0) { return false; }
+    const BinTable& bins = binTables[binTableIndex];
+    return bins.hasBinTaxonomy || (hasSequenceTaxonomy && bins.runClassify);
 }
 /******************************************************************************/
 int Dataset::getBinTableIndex(const string& type) const {
