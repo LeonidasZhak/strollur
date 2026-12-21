@@ -455,6 +455,23 @@ test_that("bin taxonomy is available before and after consensus is generated", {
   expect_false(data$has_bin_taxonomy("asv"))
 })
 
+test_that("sequence taxonomy is available when bins are assigned later", {
+  data <- read_mothur(
+    fasta = strollur_example("final.fasta.gz"),
+    taxonomy = strollur_example("final.taxonomy.gz")
+  )
+  expect_false(data$has_bin_taxonomy("otu"))
+
+  data$assign(
+    table = read_mothur_list(strollur_example("final.opti_mcc.list.gz")),
+    type = "bin", bin_type = "otu"
+  )
+  expect_true(data$has_bin_taxonomy("otu"))
+  expect_gt(nrow(data$report(type = "bin_taxonomy", bin_type = "otu")), 0)
+  expect_true(data$has_bin_taxonomy("otu"))
+  expect_false(data$has_bin_taxonomy("asv"))
+})
+
 test_that("dataset - assign bins and bin_taxonomy", {
   data <- new_dataset("test")
 
